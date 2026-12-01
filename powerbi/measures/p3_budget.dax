@@ -1,0 +1,78 @@
+// P3 - DHS Budget Execution Monitor
+// fact_execution_period: one row per fiscal_year x period (cumulative obligations).
+// Use fiscal_year and period from the fact table on axes; dim_date is for period_end.
+
+// ---- Core ------------------------------------------------------------------
+Budgetary Resources =
+MAX ( fact_execution_period[budgetary_resources] )
+
+Obligated to Date =
+VAR lastP = MAX ( fact_execution_period[period] )
+RETURN
+    CALCULATE ( SUM ( fact_execution_period[cumulative_obligated] ),
+        fact_execution_period[period] = lastP )
+
+Obligation Rate =
+DIVIDE ( [Obligated to Date], [Budgetary Resources] )
+
+Unobligated Balance =
+[Budgetary Resources] - [Obligated to Date]
+
+Obligated This Period =
+SUM ( fact_execution_period[period_obligated] )
+
+// ---- Plan and history ------------------------------------------------------
+Straight-line Plan =
+DIVIDE ( MAX ( fact_execution_period[period] ), 12 )
+
+Variance to Plan (pts) =
+( [Obligation Rate] - [Straight-line Plan] ) * 100
+
+Historical Avg Rate =
+VAR lastP = MAX ( fact_execution_period[period] )
+RETURN
+    CALCULATE ( MAX ( fact_execution_period[hist_avg_rate] ),
+        fact_execution_period[period] = lastP )
+
+Variance to History (pts) =
+( [Obligation Rate] - [Historical Avg Rate] ) * 100
+
+// ---- Projection and risk ---------------------------------------------------
+Projected Year-End Rate =
+VAR lastP = MAX ( fact_execution_period[period] )
+RETURN
+    CALCULATE ( MAX ( fact_execution_period[projected_year_end_rate] ),
+        fact_execution_period[period] = lastP )
+
+Unobligated at Risk =
+VAR lastP = MAX ( fact_execution_period[period] )
+RETURN
+    CALCULATE ( SUM ( fact_execution_period[unobligated_at_risk] ),
+        fact_execution_period[period] = lastP )
+
+RAG Status =
+VAR lastP = MAX ( fact_execution_period[period] )
+RETURN
+    CALCULATE ( MAX ( fact_execution_period[rag] ), fact_execution_period[period] = lastP )
+
+RAG Color =
+SWITCH ( [RAG Status], "Red", "#B03A2E", "Amber", "#C9A227", "Green", "#3B8B5A", "#6C757D" )
+
+// ---- "What changed this month" narrative card ------------------------------
+Monthly Narrative =
+VAR fy = MAX ( fact_execution_period[fiscal_year] )
+VAR p = MAX ( fact_execution_period[period] )
+RETURN
+    "FY" & fy & " period " & p & ": "
+        & FORMAT ( [Obligation Rate], "0.0%" ) & " of resources obligated, "
+        & FORMAT ( ABS ( [Variance to History (pts)] ), "0.0" ) & " points "
+        & IF ( [Variance to History (pts)] < 0, "behind", "ahead of" )
+        & " the prior-year average. Projected year-end rate "
+        & FORMAT ( [Projected Year-End Rate], "0.0%" ) & " (" & [RAG Status] & ")."
+
+// ---- Components (award obligations) ----------------------------------------
+Award Obligations =
+SUM ( fact_component[award_obligations] )
+
+Component Share of DHS =
+DIVIDE ( [Award Obligations], CALCULATE ( [Award Obligations], ALL ( fact_component[component] ) ) )

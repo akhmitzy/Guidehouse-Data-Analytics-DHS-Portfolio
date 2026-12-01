@@ -1,0 +1,35 @@
+{
+  "name": "Homeland Mission Analytics",
+  "dataColors": ["#1F4E79", "#2E86AB", "#F18F01", "#6C757D", "#3B8B5A", "#A23B72", "#8E7DBE", "#C9A227"],
+  "good": "#3B8B5A",
+  "neutral": "#C9A227",
+  "bad": "#B03A2E",
+  "maximum": "#1F4E79",
+  "center": "#F4F6F8",
+  "minimum": "#FFFFFF",
+  "background": "#FFFFFF",
+  "foreground": "#1B1F23",
+  "tableAccent": "#1F4E79",
+  "textClasses": {
+    "title": { "fontFace": "Segoe UI Semibold", "fontSize": 14, "color": "#1B1F23" },
+    "header": { "fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#1B1F23" },
+    "label": { "fontFace": "Segoe UI", "fontSize": 10, "color": "#4A5560" },
+    "callout": { "fontFace": "Segoe UI Semibold", "fontSize": 28, "color": "#1F4E79" }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "border": [{ "show": false }],
+        "dropShadow": [{ "show": false }],
+        "background": [{ "show": true, "color": { "solid": { "color": "#FFFFFF" } }, "transparency": 0 }],
+        "visualHeader": [{ "show": true }],
+        "title": [{ "show": true, "fontSize": 12, "fontColor": { "solid": { "color": "#1B1F23" } } }]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#F4F6F8" } }, "transparency": 0 }]
+      }
+    }
+  }
+}

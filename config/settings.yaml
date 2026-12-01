@@ -1,0 +1,36 @@
+# Homeland Mission Analytics - pipeline settings
+# Paths are relative to the repo root unless absolute.
+
+data_dir: data            # bronze/, silver/, gold/ are created under this folder
+
+http:
+  timeout_seconds: 60
+  max_retries: 5
+  backoff_factor: 1.5
+  user_agent: "homeland-mission-analytics/0.1 (portfolio project; public data only)"
+
+fema:
+  base_url: "https://www.fema.gov/api/open"
+  page_size: 10000          # OpenFEMA maximum $top per request
+  # Limit the pull while developing. Set to null for full history.
+  min_declaration_date: "2017-01-01"
+  datasets:
+    projects: "v1/PublicAssistanceFundedProjectsDetails"
+    applicants: "v1/PublicAssistanceApplicants"
+    declarations: "v2/DisasterDeclarationsSummaries"
+
+tsa:
+  daily_url: "https://www.tsa.gov/travel/passenger-volumes"
+  daily_url_fallback: "https://www.tsa.gov/coronavirus/passenger-throughput"
+  # Weekly hourly-throughput PDFs from the TSA FOIA Reading Room.
+  # Download them manually into data/bronze/tsa/pdfs/ (see README).
+  pdf_dir: "bronze/tsa/pdfs"
+  forecast_horizon_days: 28
+  backtest_folds: 4
+  # Planning assumption for the what-if staffing estimate (passengers per screener-hour).
+  passengers_per_screener_hour: 150
+
+budget:
+  base_url: "https://api.usaspending.gov/api/v2"
+  toptier_code: "070"       # Department of Homeland Security
+  fiscal_years: [2021, 2022, 2023, 2024, 2025, 2026, 2027]   # FY2027 began Oct 1, 2026

@@ -1,0 +1,89 @@
+// P1 - FEMA Public Assistance Obligations Tracker
+// Relationships: fact_pa_project[obligated_date_key] -> dim_date[date_key] (active)
+//                fact_pa_project[declaration_date_key] -> dim_date[date_key] (inactive)
+//                fact_pa_project[disaster_number] -> dim_disaster[disaster_number]
+//                fact_pa_project[damage_category_code] -> dim_damage_category[damage_category_code]
+// Put all measures in a "_Measures" table, display folder per section.
+
+// ---- Core ------------------------------------------------------------------
+Federal Share Obligated =
+SUM ( fact_pa_project[federal_share_obligated] )
+
+Projects =
+COUNTROWS ( fact_pa_project )
+
+Declarations =
+DISTINCTCOUNT ( fact_pa_project[disaster_number] )
+
+Avg Project Size =
+DIVIDE ( [Federal Share Obligated], [Projects] )
+
+// ---- Time ------------------------------------------------------------------
+Obligated Cumulative =
+CALCULATE (
+    [Federal Share Obligated],
+    FILTER ( ALL ( dim_date[date] ), dim_date[date] <= MAX ( dim_date[date] ) )
+)
+
+Obligated FYTD =
+CALCULATE (
+    [Federal Share Obligated],
+    DATESYTD ( dim_date[date], "09-30" )
+)
+
+Obligated Prior FY =
+CALCULATE ( [Federal Share Obligated], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+
+Obligated YoY % =
+DIVIDE ( [Federal Share Obligated] - [Obligated Prior FY], [Obligated Prior FY] )
+
+Obligated by Declaration Date =
+CALCULATE (
+    [Federal Share Obligated],
+    USERELATIONSHIP ( fact_pa_project[declaration_date_key], dim_date[date_key] )
+)
+
+// ---- Speed -----------------------------------------------------------------
+Median Days to Obligate =
+MEDIAN ( fact_pa_project[days_to_obligate] )
+
+P90 Days to Obligate =
+PERCENTILE.INC ( fact_pa_project[days_to_obligate], 0.9 )
+
+Share Obligated Within 1 Year =
+DIVIDE (
+    CALCULATE ( [Federal Share Obligated], fact_pa_project[days_to_obligate] <= 365 ),
+    [Federal Share Obligated]
+)
+
+// ---- Watchlist (obligation_pace table) -------------------------------------
+Slow Declarations =
+CALCULATE ( COUNTROWS ( obligation_pace ), obligation_pace[pace_status] = "Slow" )
+
+Dollars on Slow Declarations =
+CALCULATE (
+    SUM ( obligation_pace[federal_share_obligated] ),
+    obligation_pace[pace_status] = "Slow"
+)
+
+Pace Status Color =
+SWITCH (
+    SELECTEDVALUE ( obligation_pace[pace_status] ),
+    "Slow", "#B03A2E",
+    "Watch", "#C9A227",
+    "On pace", "#3B8B5A",
+    "#6C757D"
+)
+
+// ---- Data Health (shared pattern, see dq_results) --------------------------
+Rules Passed % =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( dq_results ), dq_results[passed] = TRUE () ),
+    COUNTROWS ( dq_results )
+)
+
+Rows Quarantined =
+SUM ( dq_results[rows_failed] )
+
+Last Refresh =
+"Data as of " & FORMAT ( MAX ( dq_results[run_ts] ), "mmm d, yyyy h:mm AM/PM" )

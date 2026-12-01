@@ -1,0 +1,60 @@
+// P2 - TSA Checkpoint Workload and Staffing Forecast
+// Relationships: forecast_daily[date], backtest_predictions[date], staffing_forecast[date]
+//                -> dim_date[date]
+
+// ---- What-if parameter -----------------------------------------------------
+// Modeling > New parameter > Numeric range
+//   Name: Pax per Screener Hour   Min 80  Max 250  Increment 10  Default 150
+// Power BI creates the table 'Pax per Screener Hour' and this measure:
+Pax per Screener Hour Value =
+SELECTEDVALUE ( 'Pax per Screener Hour'[Pax per Screener Hour], 150 )
+
+// ---- Forecast --------------------------------------------------------------
+Forecast Passengers =
+SUM ( forecast_daily[forecast] )
+
+Forecast Low (P10) =
+SUM ( forecast_daily[forecast_low] )
+
+Forecast High (P90) =
+SUM ( forecast_daily[forecast_high] )
+
+Peak Forecast Day =
+VAR t = TOPN ( 1, forecast_daily, forecast_daily[forecast], DESC )
+RETURN FORMAT ( MAXX ( t, forecast_daily[date] ), "ddd mmm d" )
+
+// ---- Accuracy (backtest) ---------------------------------------------------
+Backtest MAPE (Model) =
+AVERAGEX (
+    FILTER ( backtest_predictions, backtest_predictions[actual] > 0 ),
+    ABS ( backtest_predictions[actual] - backtest_predictions[model] ) / backtest_predictions[actual]
+)
+
+Backtest MAPE (Baseline) =
+AVERAGEX (
+    FILTER ( backtest_predictions, backtest_predictions[actual] > 0 ),
+    ABS ( backtest_predictions[actual] - backtest_predictions[baseline] ) / backtest_predictions[actual]
+)
+
+Model Improvement vs Baseline (pts) =
+( [Backtest MAPE (Baseline)] - [Backtest MAPE (Model)] ) * 100
+
+// ---- Staffing --------------------------------------------------------------
+Forecast Pax (Airport-Hour) =
+SUM ( staffing_forecast[pax] )
+
+Screener Hours Needed =
+DIVIDE ( [Forecast Pax (Airport-Hour)], [Pax per Screener Hour Value] )
+
+Screener Hours Needed (P90) =
+DIVIDE ( SUM ( staffing_forecast[pax_high] ), [Pax per Screener Hour Value] )
+
+Peak Hour =
+VAR t =
+    TOPN ( 1, SUMMARIZE ( staffing_forecast, staffing_forecast[hour],
+        "pax", SUM ( staffing_forecast[pax] ) ), [pax], DESC )
+RETURN FORMAT ( MAXX ( t, staffing_forecast[hour] ), "00" ) & ":00"
+
+// ---- Data trust ------------------------------------------------------------
+Hourly Coverage of National Total =
+AVERAGE ( reconciliation[coverage_share] )

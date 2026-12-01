@@ -1,0 +1,29 @@
+# Data is rebuilt by the pipelines - never commit it
+data/
+*.parquet
+*.csv
+!tests/fixtures/*.csv
+
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Notebooks / OS / editors
+.ipynb_checkpoints/
+.DS_Store
+.vscode/
+.idea/
+
+# Power BI temp files (keep the .pbix itself)
+*.pbix.bak
+~$*
