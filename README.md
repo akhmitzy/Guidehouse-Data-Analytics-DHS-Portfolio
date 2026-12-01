@@ -104,7 +104,7 @@ config/          settings.yaml (endpoints, fiscal years, planning assumptions)
 - Computes **obligation pace** for each declaration: days to first, 50% and 80% obligated, and a
   pace index against declarations of the same incident type. The result is a ranked watchlist.
 
-**Findings** *(fill in after running on real data; every number must come from your run)*
+**Findings** *(fill in after running on real data; every number must come from running)*
 1. ...
 2. ...
 3. ...
@@ -168,6 +168,6 @@ checklist on every page.
 
 ## About
 
-Built by **[Your Name]**, data analytics consultant: Power BI, Python, ETL, and
-financial and operational data. [LinkedIn](https://www.linkedin.com/in/YOUR-PROFILE) ·
-[Email](mailto:you@example.com)
+Built by **Ram Akhmitzyanov**, data analytics consultant: Power BI, Python, ETL, and
+financial and operational data. [LinkedIn](https://www.linkedin.com/in/ram-akhmitzyanov-8479a56b/) ·
+[Email](mailto:arramzis@gmail.com)
